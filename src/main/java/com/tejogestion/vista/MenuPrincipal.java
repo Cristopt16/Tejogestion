@@ -5,6 +5,7 @@ import com.tejogestion.config.SesionUsuario;
 import com.tejogestion.vista.modulo2.InterfazInventario;
 import com.tejogestion.vista.modulo2.InterfazVentas;
 import com.tejogestion.vista.modulo3.*;
+import com.tejogestion.vista.modulo4.InterfazFidelizacion;
 import javax.swing.*;
 import java.awt.*;
 import java.sql.Connection;
@@ -70,6 +71,7 @@ public class MenuPrincipal extends JFrame {
                     () -> tabbedPane.setSelectedComponent(pnlFixture),
                     () -> tabbedPane.setSelectedComponent(pnlMarcador)
             ));
+            tabbedPane.addTab("Fidelización (Mód. 4)", new InterfazFidelizacion(idUsuario, rolUsuario));
         } else {
             // Para rol Cliente: solo consulta pública en modo lectura (CP-0310)
             tabbedPane.addTab("Torneos (Lectura)", new InterfazTorneo(idUsuario, rolUsuario));

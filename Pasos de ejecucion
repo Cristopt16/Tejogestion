@@ -1,0 +1,72 @@
+Si otra persona clona el proyecto desde GitHub (`https://github.com/Cristopt16/Tejogestion.git`) para ejecutarlo en su equipo, debe seguir estos pasos:
+
+---
+
+### 1. Requisitos previos en su equipo
+* **Git**
+* **JDK 8 o superior** (para compilar con `javac` y ejecutar con `java`)
+* **XAMPP / MariaDB 10.4+** *(el repositorio no incluye la carpeta `xampp/` porque está en `.gitignore`; además, `05_mod4_fidelizacion.sql` usa `ADD COLUMN IF NOT EXISTS`, propio de MariaDB 10.4+)*
+
+---
+
+### 2. Clonar el repositorio
+```powershell
+git clone https://github.com/Cristopt16/Tejogestion.git
+cd Tejogestion
+```
+*(El conector `lib/mysql-connector-j-9.0.0.jar` y `.vscode/settings.json` ya vienen incluidos en el repositorio).*
+
+---
+
+### 3. Encender MariaDB y configurar el puerto
+En [DriverSQL.java](file:///C:/Users/corte/OneDrive/Documents/Proyecto%20tejo/temporal/Tejogestion/src/main/java/com/tejogestion/config/DriverSQL.java#L9-L11) el proyecto viene configurado por defecto para:
+* **URL:** `jdbc:mysql://localhost:3307/tejogestion?useUnicode=true&characterEncoding=UTF-8`
+* **Usuario:** `root` | **Contraseña:** `""` (vacía)
+
+Quien lo ejecute tiene dos opciones:
+* **Opción A (sin tocar código):** Configurar su MySQL/MariaDB de XAMPP en el puerto **`3307`** (por ejemplo en `my.ini` cambiando `port=3306` → `port=3307`).
+* **Opción B (usar puerto `3306` de XAMPP):** Editar `3307` por `3306` (y la contraseña si tiene una) en `DriverSQL.java` antes de compilar.
+
+---
+
+### 4. Crear la base de datos (ejecutar los 6 SQL en orden estricto)
+Solo se hace la primera vez (desde consola `mysql` o importándolos en este mismo orden en phpMyAdmin):
+
+```cmd
+mysql --port=3307 --user=root < tejogestion.sql
+mysql --port=3307 --user=root < database\02_mod2_inventario_ventas.sql
+mysql --port=3307 --user=root < database\03_mod3_torneos.sql
+mysql --port=3307 --user=root < database\04_seed_datos_prueba.sql
+mysql --port=3307 --user=root < database\05_mod4_fidelizacion.sql
+mysql --port=3307 --user=root < database\06_seed_mod4.sql
+```
+
+---
+
+### 5. Compilar y ejecutar
+Como la carpeta `out/` no se sube a Git, la otra persona debe compilar antes de ejecutar:
+
+```powershell
+# Compilar todo (Windows PowerShell)
+mkdir out -Force | Out-Null
+$sources = Get-ChildItem -Path "src\main\java" -Recurse -Filter "*.java" | ForEach-Object { $_.FullName }
+javac -encoding UTF-8 -sourcepath src\main\java -cp lib\mysql-connector-j-9.0.0.jar -d out $sources
+
+# Ejecutar la aplicación gráfica
+java -cp "out;lib\mysql-connector-j-9.0.0.jar" com.tejogestion.vista.MenuPrincipal
+```
+*(En Linux/macOS se usa `:` en lugar de `;` en `-cp`. Si abre la carpeta en **VS Code** con Java Extension Pack, `.vscode/settings.json` ya reconoce `src/main/java` y `lib/*.jar` automáticamente para darle **Run** directo a `MenuPrincipal.java`).*
+
+---
+
+### 6. Usuarios de prueba para iniciar sesión
+* **Administrador** *(acceso total, incluyendo catálogo/regla de puntos y reporte de encuestas)*: `admin` / `admin123`
+* **Vendedor** *(ventas, inventario, torneos y operación de fidelización)*: `vendedor` / `vend123`
+* **Cliente** *(solo lectura de torneos y posiciones)*: `cliente` / `cli123`
+
+*(Opcional) Para correr las suites QA por consola:*
+```powershell
+java -cp "out;lib\mysql-connector-j-9.0.0.jar" com.tejogestion.modulo2.test.TestModulo2QA
+java -cp "out;lib\mysql-connector-j-9.0.0.jar" com.tejogestion.modulo3.test.TestModulo3QA
+java -cp "out;lib\mysql-connector-j-9.0.0.jar" com.tejogestion.modulo4.test.TestModulo4QA
+```
